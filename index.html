@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulaire de candidature</title>
+
+<style>
+  :root {
+    --bg-dark: #0b0f19;
+    --card-bg: rgba(23, 31, 48, 0.75);
+    --border-color: rgba(255, 255, 255, 0.12);
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    --accent-glow: rgba(168, 85, 247, 0.35);
+    --input-bg: rgba(15, 23, 42, 0.65);
+    --error: #ef4444;
+    --radius-card: 28px;
+    --radius-pill: 999px; /* Forme capsule / pilule */
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-dark);
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.22) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.22) 0px, transparent 50%);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text-main);
+    padding: 32px 16px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--card-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    padding: 40px 36px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #c084fc;
+    background: rgba(168, 85, 247, 0.15);
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    margin: 0 0 16px;
+  }
+
+  h1 {
+    font-size: 26px;
+    margin: 0 0 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    background: linear-gradient(to right, #ffffff, #93c5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Disposition en grille pour Nom & Prénom */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .field { 
+    margin-bottom: 20px; 
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    margin-left: 12px; /* Alignement avec la forme arrondie */
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  input,
+  select {
+    width: 100%;
+    padding: 14px 22px; /* Rembourrage adapté aux pilules */
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-pill);
+    background: var(--input-bg);
+    color: var(--text-main);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  select option {
+    background-color: #1e293b;
+    color: var(--text-main);
+  }
+
+  input::placeholder { color: #64748b; }
+
+  input:hover,
+  select:hover { 
+    border-color: rgba(255, 255, 255, 0.3); 
+  }
+
+  input:focus,
+  select:focus {
+    outline: none;
+    border-color: #a855f7;
+    box-shadow: 0 0 0 4px var(--accent-glow);
+    background: rgba(15, 23, 42, 0.85);
+  }
+
+  select:disabled,
+  input:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border-color: transparent;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 6px 14px 0;
+    min-height: 15px;
+  }
+
+  .hint.error { color: var(--error); }
+
+  /* Bouton Principal en forme de Pilule */
+  button {
+    width: 100%;
+    padding: 16px 24px;
+    margin-top: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--accent-gradient);
+    border: none;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    box-shadow: 0 4px 15px var(--accent-glow);
+    transition: all 0.2s ease;
+  }
+
+  button:not(:disabled):hover {
+    box-shadow: 0 6px 24px rgba(168, 85, 247, 0.55);
+    transform: translateY(-2px);
+  }
+
+  button:not(:disabled):active { transform: translateY(0); }
+
+  button:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* Bouton Registre */
+  .sheet-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 24px;
+    padding: 13px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .sheet-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.25);
+    transform: translateY(-1px);
+  }
+
+  .sheet-icon {
+    font-size: 15px;
+    color: #a855f7;
+  }
+
+  .success {
+    display: none;
+    font-size: 14px;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #4ade80;
+    padding: 14px 20px;
+    border-radius: var(--radius-pill);
+    margin-top: 18px;
+    text-align: center;
+  }
+
+  .success.show { display: block; }
+
+  .success.error {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #f87171;
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 16px 10px; }
+    .card { padding: 30px 20px 26px; }
+    h1 { font-size: 22px; }
+    .grid-2 { grid-template-columns: 1fr; } /* Alignement vertical sur mobile */
+  }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+
+  <h1>Dossier de candidature</h1>
+
+  <!-- ACCÈS DIRECT AU GOOGLE SHEET -->
+  <a
+    class="sheet-link"
+    href="https://docs.google.com/spreadsheets/d/1N_DzEu1ON9WEU-zeCGY1rUSzrvQzF7ZCOwtCwxiTIk8/edit?usp=sharing"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <span class="sheet-icon">⛓️‍💥</span>
+    Accéder au registre (Google Sheets)
+  </a>
+
+  <form id="candidatureForm" novalidate>
+
+    <!-- NOM & PRENOM CÔTE À CÔTE -->
+    <div class="grid-2">
+      <div class="field">
+        <label for="nom">Nom</label>
+        <input
+          type="text"
+          id="nom"
+          name="nom"
+          placeholder="Nom"
+          required
+          autocomplete="family-name"
+        >
+      </div>
+
+      <div class="field">
+        <label for="prenom">Prenom</label>
+        <input
+          type="text"
+          id="prenom"
+          name="prenom"
+          placeholder="Prénom"
+          required
+          autocomplete="given-name"
+        >
+      </div>
+    </div>
+
+    <!-- PAYS -->
+    <div class="field">
+      <label for="pays">Pays</label>
+      <select id="pays" required disabled>
+        <option value="">Chargement des pays…</option>
+      </select>
+      <p class="hint" id="paysHint"></p>
+    </div>
+
+    <!-- UNIVERSITE -->
+    <div class="field">
+      <label for="universite">Etablissement</label>
+      <select id="universite" required disabled>
+        <option value="">Sélectionnez d'abord un pays</option>
+      </select>
+      <p class="hint" id="uniHint"></p>
+    </div>
+
+    <!-- BOUTON PRINCIPAL -->
+    <button
+      type="submit"
+      id="submitBtn"
+      disabled
+    >
+      Transmettre le dossier
+    </button>
+
+    <!-- MESSAGE -->
+    <p
+      class="success"
+      id="successMsg"
+    >
+      Votre dossier a été transmis avec succès.
+    </p>
+
+  </form>
+
+</div>
+
+<script>
+/* =====================================================
+   CONFIGURATION
+===================================================== */
+
+const URL_GOOGLE_SHEET =
+  'https://script.google.com/macros/s/AKfycbyYoBeq4x9seRypdRfPKu8VF4sLZs1lgBjcSFPSvivJ51Csa9xdmT8VRPanW0WCKwBfrw/exec';
+
+const URL_API_PAYS =
+  'https://raw.githubusercontent.com/mledoze/countries/master/dist/countries.json';
+
+const URL_API_UNIVERSITES =
+  'https://universities.hipolabs.com/search?country=';
+
+const URL_JSON_UNIVERSITES =
+  'https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json';
+
+/* =====================================================
+   ELEMENTS HTML
+===================================================== */
+
+const paysSelect = document.getElementById('pays');
+const uniSelect = document.getElementById('universite');
+const paysHint = document.getElementById('paysHint');
+const uniHint = document.getElementById('uniHint');
+const submitBtn = document.getElementById('submitBtn');
+const form = document.getElementById('candidatureForm');
+const successMsg = document.getElementById('successMsg');
+
+let toutesLesUniversites = null;
+
+/* =====================================================
+   ETAPE 1 : CHARGER LES PAYS
+===================================================== */
+
+async function chargerPays() {
+  try {
+    paysHint.textContent = '';
+    const response = await fetch(URL_API_PAYS);
+
+    if (!response.ok) {
+      throw new Error('Erreur API pays : ' + response.status);
+    }
+
+    const data = await response.json();
+    const noms = data
+      .map(pays => pays.name.common)
+      .sort((a, b) => a.localeCompare(b));
+
+    paysSelect.innerHTML = '<option value="">-- Sélectionnez un pays --</option>';
+
+    noms.forEach(nom => {
+      const option = document.createElement('option');
+      option.value = nom;
+      option.textContent = nom;
+      paysSelect.appendChild(option);
+    });
+
+    paysSelect.disabled = false;
+
+  } catch (error) {
+    console.error('Erreur chargement pays :', error);
+    paysHint.textContent = 'Impossible de charger la liste des pays.';
+    paysHint.classList.add('error');
+  }
+}
+
+/* =====================================================
+   ETAPE 2 : API UNIVERSITES
+===================================================== */
+
+async function chargerUniversitesDepuisAPI(pays) {
+  const url = URL_API_UNIVERSITES + encodeURIComponent(pays);
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error('API universités indisponible : ' + response.status);
+  }
+
+  return await response.json();
+}
+
+/* =====================================================
+   ETAPE 3 : JSON GITHUB DE SECOURS
+===================================================== */
+
+async function chargerUniversitesDepuisGitHub(pays) {
+  if (!toutesLesUniversites) {
+    const response = await fetch(URL_JSON_UNIVERSITES);
+    if (!response.ok) {
+      throw new Error('Impossible de charger le JSON GitHub');
+    }
+    toutesLesUniversites = await response.json();
+  }
+
+  return toutesLesUniversites.filter(
+    universite =>
+      universite.country &&
+      universite.country.toLowerCase() === pays.toLowerCase()
+  );
+}
+
+/* =====================================================
+   ETAPE 4 : CHARGER LES UNIVERSITES
+===================================================== */
+
+async function chargerUniversites(pays) {
+  uniSelect.disabled = true;
+  submitBtn.disabled = true;
+
+  uniSelect.innerHTML = '<option value="">Chargement des universités…</option>';
+  uniHint.textContent = '';
+  uniHint.classList.remove('error');
+
+  try {
+    let data;
+
+    try {
+      data = await chargerUniversitesDepuisAPI(pays);
+    } catch (apiError) {
+      console.warn('API Hipo indisponible, bascule sur GitHub...', apiError);
+      data = await chargerUniversitesDepuisGitHub(pays);
+    }
+
+    if (!data || data.length === 0) {
+      uniSelect.innerHTML = '<option value="">Aucune université trouvée</option>';
+      uniHint.textContent = "Aucune université n'a été trouvée pour ce pays.";
+      return;
+    }
+
+    data.sort((a, b) => a.name.localeCompare(b.name));
+
+    uniSelect.innerHTML = '<option value="">-- Sélectionnez une université --</option>';
+
+    data.forEach(universite => {
+      const option = document.createElement('option');
+      option.value = universite.name;
+      option.textContent = universite.name;
+      uniSelect.appendChild(option);
+    });
+
+    uniSelect.disabled = false;
+    uniHint.textContent = data.length + ' université(s) trouvée(s).';
+
+  } catch (error) {
+    console.error('Erreur finale universités :', error);
+    uniSelect.innerHTML = '<option value="">Erreur de chargement</option>';
+    uniHint.textContent = 'Impossible de charger les universités. Vérifiez votre connexion.';
+    uniHint.classList.add('error');
+  }
+}
+
+/* =====================================================
+   EVENEMENTS
+===================================================== */
+
+paysSelect.addEventListener('change', () => {
+  submitBtn.disabled = true;
+
+  if (!paysSelect.value) {
+    uniSelect.innerHTML = '<option value="">Sélectionnez d\'abord un pays</option>';
+    uniSelect.disabled = true;
+    uniHint.textContent = '';
+    return;
+  }
+
+  chargerUniversites(paysSelect.value);
+});
+
+uniSelect.addEventListener('change', () => {
+  submitBtn.disabled = !uniSelect.value;
+});
+
+/* =====================================================
+   ENVOI DU FORMULAIRE
+===================================================== */
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (
+    !document.getElementById('nom').value.trim() ||
+    !document.getElementById('prenom').value.trim() ||
+    !paysSelect.value ||
+    !uniSelect.value
+  ) {
+    return;
+  }
+
+  const donnees = {
+    nom: document.getElementById('nom').value.trim(),
+    prenom: document.getElementById('prenom').value.trim(),
+    pays: paysSelect.value,
+    universite: uniSelect.value
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Transmission en cours…';
+
+  try {
+    await fetch(URL_GOOGLE_SHEET, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(donnees)
+    });
+
+    successMsg.textContent = 'Votre dossier a été transmis avec succès.';
+    successMsg.classList.remove('error');
+    successMsg.classList.add('show');
+
+    form.reset();
+    uniSelect.innerHTML = '<option value="">Sélectionnez d\'abord un pays</option>';
+    uniSelect.disabled = true;
+    submitBtn.disabled = true;
+
+  } catch (error) {
+    console.error('Erreur envoi formulaire :', error);
+    successMsg.textContent = "Erreur lors de la transmission. Vérifiez votre connexion et réessayez.";
+    successMsg.classList.add('error', 'show');
+  } finally {
+    submitBtn.textContent = 'Transmettre le dossier';
+  }
+});
+
+/* Démarrage */
+chargerPays();
+</script>
+
+</body>
+</html>
